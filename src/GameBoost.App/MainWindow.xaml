@@ -1,0 +1,184 @@
+<Window x:Class="GameBoost.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:GameBoost.App"
+        Title="GameBoost" Width="1180" Height="820" MinWidth="960" MinHeight="640"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        SourceInitialized="OnSourceInitialized" Closing="OnClosing">
+  <Window.Resources>
+    <local:ListToCsvConverter x:Key="Csv"/>
+    <local:FormatConverter x:Key="Fmt"/>
+  </Window.Resources>
+
+  <DockPanel>
+    <!-- Barra superior -->
+    <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
+            BorderThickness="0,0,0,1" Padding="16,10">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+          <CheckBox x:Name="AutoDetectToggle" Content="Detectar juegos automáticamente" VerticalAlignment="Center"
+                    Margin="0,0,16,0" Checked="OnAutoDetectChanged" Unchecked="OnAutoDetectChanged"/>
+          <ToggleButton x:Name="QuickClarityToggle" Margin="0,0,8,0" Click="OnQuickClarity"
+                        ToolTip="Activa/desactiva la claridad de pantalla. También funciona con el atajo global."/>
+          <Button Content="Restaurar todo" Click="OnRestoreAll"
+                  ToolTip="Deshace todos los cambios (energía, pantalla, registro) ahora mismo"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="GameBoost" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+          <TextBlock x:Name="StatusText" Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}"
+                     Text="Listo"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Log -->
+    <Border DockPanel.Dock="Bottom" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
+            BorderThickness="0,1,0,0" Height="110">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="12,6,12,0">
+          <Button DockPanel.Dock="Right" Content="Abrir carpeta de datos" Padding="8,2" Click="OnOpenDataFolder"/>
+          <TextBlock Text="Registro de actividad" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBox x:Name="LogBox" IsReadOnly="True" BorderThickness="0" Background="Transparent" Margin="8,4"
+                 FontFamily="Consolas" FontSize="11" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
+                 Foreground="{StaticResource Muted}"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Lista de juegos -->
+    <Border DockPanel.Dock="Left" Width="260" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}"
+            BorderThickness="0,0,1,0">
+      <DockPanel Margin="12">
+        <TextBlock DockPanel.Dock="Top" Text="Mis juegos" Style="{StaticResource Section}" Margin="0,0,0,8"/>
+        <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,8,0,0">
+          <Button Content="+ Añadir" Margin="0,0,4,0" Click="OnAddProfile"/>
+          <Button Content="Eliminar" Margin="4,0,0,0" Click="OnRemoveProfile"/>
+        </UniformGrid>
+        <ListBox x:Name="ProfileList" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text}"
+                 DisplayMemberPath="Name" SelectionChanged="OnProfileSelected" FontSize="14"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Editor -->
+    <Grid>
+      <TextBlock x:Name="EmptyHint" Text="Añade un juego para empezar" HorizontalAlignment="Center"
+                 VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="16"/>
+      <ScrollViewer x:Name="Editor" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+        <StackPanel Margin="20" MaxWidth="820">
+
+          <DockPanel Margin="0,0,0,12">
+            <Button x:Name="PlayButton" DockPanel.Dock="Right" Content="▶  JUGAR" Style="{StaticResource PrimaryButton}"
+                    Click="OnPlay"/>
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" FontSize="22" FontWeight="SemiBold"
+                     Background="Transparent" BorderThickness="0" VerticalAlignment="Center"/>
+          </DockPanel>
+
+          <!-- General -->
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Text="Juego" Style="{StaticResource Section}"/>
+              <TextBlock Text="Ejecutable, acceso directo o URL (p. ej. steam://rungameid/730)" Style="{StaticResource Label}"/>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Examinar…" Margin="8,0,0,0" Click="OnBrowseExe"/>
+                <TextBox Text="{Binding ExecutablePath, UpdateSourceTrigger=PropertyChanged}"/>
+              </DockPanel>
+              <Grid Margin="0,0,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="Argumentos" Style="{StaticResource Label}"/>
+                  <TextBox Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Style="{StaticResource Label}"
+                             Text="Proceso del juego (si el .exe es un launcher)"/>
+                  <TextBox Text="{Binding WatchProcessName, UpdateSourceTrigger=PropertyChanged}"
+                           ToolTip="Nombre del proceso real, p. ej. cs2.exe. Vacío = el del ejecutable."/>
+                </StackPanel>
+              </Grid>
+              <TextBlock Foreground="{StaticResource Muted}" Margin="0,6,0,0">
+                <Run Text="Se vigilará el proceso:"/> <Run Text="{Binding EffectiveProcessName, Mode=OneWay}" Foreground="{StaticResource Accent}"/>
+              </TextBlock>
+              <CheckBox IsChecked="{Binding AutoDetect}" Margin="0,8,0,0"
+                        Content="Aplicar este perfil también si abro el juego desde Steam, Epic, etc."/>
+            </StackPanel>
+          </Border>
+
+          <!-- Rendimiento -->
+          <Border Style="{StaticResource Card}" DataContext="{Binding Optimization}">
+            <StackPanel>
+              <TextBlock Text="Rendimiento" Style="{StaticResource Section}"/>
+              <TextBlock Text="Plan de energía mientras juegas" Style="{StaticResource Label}"/>
+              <ComboBox x:Name="PowerPlanCombo" SelectedValue="{Binding PowerPlan}" SelectedValuePath="Key"
+                        DisplayMemberPath="Value" Width="320" HorizontalAlignment="Left"/>
+              <CheckBox IsChecked="{Binding HighPriority}" Content="Prioridad alta para el juego"/>
+              <CheckBox IsChecked="{Binding EnsureGameMode}" Content="Asegurar que el Modo Juego de Windows esté activo"/>
+              <CheckBox IsChecked="{Binding DisableGameDvr}" Content="Desactivar la grabación en segundo plano (Xbox Game Bar)"/>
+              <CheckBox x:Name="CloseAppsCheck" IsChecked="{Binding CloseBackgroundApps}" Content="Cerrar apps en segundo plano al jugar"/>
+              <StackPanel IsEnabled="{Binding IsChecked, ElementName=CloseAppsCheck}" Margin="24,0,0,0">
+                <TextBlock Text="Procesos a cerrar (separados por coma, sin .exe)" Style="{StaticResource Label}"/>
+                <TextBox Text="{Binding AppsToClose, Converter={StaticResource Csv}}"/>
+                <CheckBox IsChecked="{Binding RelaunchClosedApps}" Content="Volver a abrirlas al terminar de jugar"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Pantalla -->
+          <Border Style="{StaticResource Card}" DataContext="{Binding Display}">
+            <StackPanel>
+              <DockPanel>
+                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding Enabled}" Content="Activar en este juego"
+                          FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Text="Claridad de pantalla" Style="{StaticResource Section}"/>
+              </DockPanel>
+              <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                         Text="Aclara las zonas oscuras sin quemar los blancos. Funciona mejor en modo ventana sin bordes; con HDR activado Windows ignora estos ajustes."/>
+
+              <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="170"/><ColumnDefinition/><ColumnDefinition Width="60"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Sombras (negros)" Style="{StaticResource Label}"/>
+                <Slider Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding ShadowLift}" Margin="0,10,0,0"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding ShadowLift, Converter={StaticResource Fmt}}" Margin="10,8,0,0"/>
+
+                <TextBlock Grid.Row="1" Text="Gamma" Style="{StaticResource Label}"/>
+                <Slider Grid.Row="1" Grid.Column="1" Minimum="0.5" Maximum="3" Value="{Binding Gamma}" Margin="0,10,0,0"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Gamma, Converter={StaticResource Fmt}}" Margin="10,8,0,0"/>
+
+                <TextBlock Grid.Row="2" Text="Brillo" Style="{StaticResource Label}"/>
+                <Slider Grid.Row="2" Grid.Column="1" Minimum="-0.5" Maximum="0.5" Value="{Binding Brightness}" Margin="0,10,0,0"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Brightness, Converter={StaticResource Fmt}}" Margin="10,8,0,0"/>
+
+                <TextBlock Grid.Row="3" Text="Contraste" Style="{StaticResource Label}"/>
+                <Slider Grid.Row="3" Grid.Column="1" Minimum="0.5" Maximum="2" Value="{Binding Contrast}" Margin="0,10,0,0"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding Contrast, Converter={StaticResource Fmt}}" Margin="10,8,0,0"/>
+
+                <TextBlock Grid.Row="4" Text="Vibración NVIDIA (%)" Style="{StaticResource Label}"/>
+                <Slider Grid.Row="4" Grid.Column="1" Minimum="50" Maximum="100" Value="{Binding Vibrance}"
+                        IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,10,0,0"/>
+                <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Vibrance}" Margin="10,8,0,0"/>
+              </Grid>
+
+              <WrapPanel Margin="0,12,0,0">
+                <Button Content="Preajuste: zonas oscuras" Margin="0,0,8,0" Click="OnDarkPreset"/>
+                <Button Content="Valores neutros" Margin="0,0,8,0" Click="OnNeutralPreset"/>
+                <ToggleButton x:Name="PreviewToggle" Content="Vista previa en vivo" Checked="OnPreviewChanged"
+                              Unchecked="OnPreviewChanged"/>
+              </WrapPanel>
+              <TextBlock x:Name="DisplayWarning" Foreground="{StaticResource Warn}" TextWrapping="Wrap" Margin="0,10,0,0"
+                         Visibility="Collapsed"/>
+              <Button x:Name="ExtendGammaButton" Content="Ampliar rango de gamma de Windows (pide administrador)"
+                      HorizontalAlignment="Left" Margin="0,8,0,0" Click="OnExtendGamma" Visibility="Collapsed"/>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

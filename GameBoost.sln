@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{4A7B88B7-C65D-44FA-8DCF-74AF8B5EB4AD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameBoost.Core", "src\GameBoost.Core\GameBoost.Core.csproj", "{3A2710B3-CC0B-457C-A873-18EA1552662A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0DD83B6B-F99B-4868-8E6B-45FF4655F5F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameBoost.Core.Tests", "tests\GameBoost.Core.Tests\GameBoost.Core.Tests.csproj", "{9E3A8454-DDB0-49C6-B5A0-AB4B81F9910D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3A2710B3-CC0B-457C-A873-18EA1552662A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3A2710B3-CC0B-457C-A873-18EA1552662A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3A2710B3-CC0B-457C-A873-18EA1552662A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3A2710B3-CC0B-457C-A873-18EA1552662A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9E3A8454-DDB0-49C6-B5A0-AB4B81F9910D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9E3A8454-DDB0-49C6-B5A0-AB4B81F9910D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9E3A8454-DDB0-49C6-B5A0-AB4B81F9910D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9E3A8454-DDB0-49C6-B5A0-AB4B81F9910D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3A2710B3-CC0B-457C-A873-18EA1552662A} = {4A7B88B7-C65D-44FA-8DCF-74AF8B5EB4AD}
+		{9E3A8454-DDB0-49C6-B5A0-AB4B81F9910D} = {0DD83B6B-F99B-4868-8E6B-45FF4655F5F0}
+	EndGlobalSection
+EndGlobal
